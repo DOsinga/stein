@@ -1,0 +1,115 @@
+<script type="text/markdown" id="info">
+name: Town simulation
+description: "3Ds and modern LLMs make for a powerful mix of creating a demo. Here's one"
+github: stein
+</script>
+
+<style>
+    .stein-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    #town-canvas {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        max-width: 800px;
+    }
+
+    .slider-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 150px;
+    }
+
+    .slider-group label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+
+    .slider-group input[type="range"] {
+        width: 150px;
+        cursor: pointer;
+    }
+
+</style>
+
+<div class="stein-container">
+    <canvas id="town-canvas" width="1024" height="600"></canvas>
+
+    <div class="controls">
+        <div class="slider-group">
+            <label for="density">Building Mass</label>
+            <input type="range" id="density" min="0" max="100">
+        </div>
+
+        <div class="slider-group">
+            <label for="centralDensity">Centrality</label>
+            <input type="range" id="centralDensity" min="0" max="100">
+        </div>
+
+        <div class="slider-group">
+            <label for="greenspace">Greenspace</label>
+            <input type="range" id="greenspace" min="0" max="100">
+        </div>
+
+        <div class="slider-group">
+            <label for="orderliness">Orderliness</label>
+            <input type="range" id="orderliness" min="0" max="100">
+        </div>
+    </div>
+</div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+    import {Town} from '{{ static }}stein.js'
+
+    const canvas = document.getElementById('town-canvas')
+    const town = new Town(30, 20)
+
+    // Build initial town and render
+    town.build(false)
+    town.render(canvas, true)
+
+    // Slider elements
+    const sliders = {
+        density: document.getElementById('density'),
+        centralDensity: document.getElementById('centralDensity'),
+        greenspace: document.getElementById('greenspace'),
+        orderliness: document.getElementById('orderliness')
+    }
+
+    // Wire up sliders and initialize from town.params
+    for (const [param, slider] of Object.entries(sliders)) {
+        slider.value = town.params[param] * 100
+        slider.addEventListener('input', (e) => {
+            town.params[param] = parseInt(e.target.value) / 100
+            town.rebuild()
+        })
+    }
+</script>
+
+<p>
+    Stein is a procedural town generator that creates medieval European-style towns.
+    Use the sliders above to adjust the town's characteristics.
+</p>
